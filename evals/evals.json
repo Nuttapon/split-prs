@@ -1,0 +1,45 @@
+{
+  "skill_name": "split-prs",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I need to add a subscription billing feature to our SaaS app. It involves: creating a subscription model (plan, status, billing_cycle), integrating Stripe webhooks for payment events, updating the user account page to show subscription status, adding upgrade/downgrade flows, and sending email notifications on billing events. How should I split this into PRs?",
+      "expected_output": "A well-structured PR split plan with 4-6 PRs that group related changes (e.g. data model + validation together, Stripe integration together, UI together). Should not separate tests from implementation. Should identify dependency order and risk levels.",
+      "files": [],
+      "expectations": [
+        "Produces all 5 required sections: Summary, Proposed PR Plan, Dependency Order, Review Notes, Warnings",
+        "Does not put implementation and its direct tests in separate PRs",
+        "Identifies Stripe webhook integration as higher risk and calls it out",
+        "Groups the subscription model/schema with its validation and tests in one PR",
+        "Shows a dependency order showing which PRs must land before others",
+        "Each PR has a title, purpose, includes, excludes, tests, and depends-on field"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "We have a big refactor to do: rename all instances of `user_id` to `account_id` across our codebase (database columns, API responses, frontend props, tests). There are about 40 files. How should I split this?",
+      "expected_output": "A plan that recognizes this is a mechanical rename that should probably stay in very few PRs (possibly 1-2), grouped by layer (DB migration + backend in one PR, frontend rename in another), rather than split into many tiny pieces. Should warn against over-splitting a rename.",
+      "files": [],
+      "expectations": [
+        "Produces all 5 required sections: Summary, Proposed PR Plan, Dependency Order, Review Notes, Warnings",
+        "Does NOT suggest splitting into more than 3-4 PRs for what is essentially a rename task",
+        "Keeps database migration with the backend rename (not in separate PRs) as they are tightly coupled",
+        "Includes a Warning that over-splitting a rename creates merge conflict risk",
+        "Identifies the DB migration as highest-risk and notes it explicitly"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "I'm building a REST API endpoint: POST /api/orders. It needs request validation (body schema), business logic to create an order in the database, check inventory availability, send a confirmation email, and return a 201 response. This is a new feature — nothing exists yet. How do I split the PRs?",
+      "expected_output": "A sensible plan that groups the endpoint + validation + unit tests as one PR, then perhaps adds the inventory check and email as separate concerns. Should avoid splitting the endpoint from its obvious tests. Should recognize this might be a single PR if it's small enough.",
+      "files": [],
+      "expectations": [
+        "Produces all 5 required sections: Summary, Proposed PR Plan, Dependency Order, Review Notes, Warnings",
+        "Does not suggest separating the POST /api/orders handler from its request validation tests",
+        "Considers whether this might reasonably be a single PR rather than forcing a split",
+        "Identifies email sending as a side effect that could be extracted/isolated",
+        "Includes at least one Warning about what not to split"
+      ]
+    }
+  ]
+}
